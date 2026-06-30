@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = "file:./jca.db"
+}
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+}
+model Client {
+  id            String    @id @default(uuid())
+  name          String
+  cin           String?
+  pan           String?
+  gstin         String?
+  contactPerson String?
+  email         String?
+  phone         String?
+  type          String    @default("company")
+  status        String    @default("active")
+  incorporated  String?
+  address       String?
+  city          String?
+  state         String?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  filings       Filing[]
+  documents     Document[]
+}
+model Filing {
+  id          String   @id @default(uuid())
+  clientId    String
+  clientName  String
+  law         String
+  formName    String
+  formCode    String?
+  dueDate     String
+  status      String   @default("pending")
+  type        String   @default("annual")
+  description String?
+  priority    String   @default("medium")
+  ackNumber   String?
+  dateFiled   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+model Document {
+  id         String   @id @default(uuid())
+  clientId   String
+  filingId   String?
+  name       String
+  filename   String
+  path       String
+  size       String
+  type       String
+  law        String?
+  uploadedAt String
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+model RevenueEntry {
+  id         String   @id @default(uuid())
+  month      String   @unique
+  mca        Int      @default(0)
+  income_tax Int      @default(0)
+  gst        Int      @default(0)
+  rbi        Int      @default(0)
+  ifsca      Int      @default(0)
+  sebi       Int      @default(0)
+  rera       Int      @default(0)
+  total      Int      @default(0)
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+model Activity {
+  id          String   @id @default(uuid())
+  type        String
+  description String
+  clientId    String?
+  clientName  String?
+  filingId    String?
+  createdAt   DateTime @default(now())
+}

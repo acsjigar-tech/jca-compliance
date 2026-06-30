@@ -1,0 +1,7 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "npx prisma generate && npx prisma db push && node prisma/seed.js && node server.js"
+healthcheckPath = "/api/blog"
+restartPolicyType = "on_failure"
